@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KILL ME NOW OR DIE LATER — Seemo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0A0A0A;
+      --surface: #141414;
+      --bone:    #F0E6D3;
+      --red:     #C8102E;
+      --muted:   #3D3D3D;
+      --dim:     #7A7A7A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--bone);
+      font-family: 'Space Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2.5rem;
+      z-index: 100;
+      mix-blend-mode: normal;
+    }
+
+    .nav-artist {
+      font-family: 'Anton', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.25em;
+      color: var(--bone);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--bone); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 8rem 2.5rem 5rem;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      line-height: 0.88;
+      margin-bottom: 2rem;
+    }
+
+    .title-line {
+      font-family: 'Anton', sans-serif;
+      text-transform: uppercase;
+      color: var(--bone);
+      letter-spacing: -0.02em;
+    }
+
+    .title-line.kill    { font-size: clamp(4rem, 12vw, 11rem); }
+    .title-line.me-now  { font-size: clamp(4rem, 12vw, 11rem); }
+
+    .title-divider {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(6rem, 22vw, 22rem);
+      color: var(--red);
+      letter-spacing: -0.04em;
+      line-height: 0.82;
+      margin: 0.1em 0;
+      text-shadow: 0 0 80px rgba(200,16,46,0.3);
+    }
+
+    .title-line.die-later { font-size: clamp(4rem, 12vw, 11rem); }
+
+    .hero-meta {
+      display: flex;
+      gap: 3rem;
+      margin-top: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .meta-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      font-size: 0.85rem;
+      color: var(--bone);
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: var(--bone);
+    }
+
+    .btn-primary:hover {
+      background: var(--bone);
+      color: var(--red);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--bone);
+      border: 1px solid var(--muted);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--bone);
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+      animation: scrollDrop 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollDrop {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(0.6) translateY(10px); }
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--muted);
+      margin: 0 2.5rem;
+    }
+
+    /* ── TRACKLIST ── */
+    .tracklist-section {
+      padding: 5rem 2.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .track-count {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .tracklist {
+      list-style: none;
+      border-top: 1px solid var(--muted);
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr auto auto;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid var(--muted);
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .track:hover { background: var(--surface); padding-left: 0.75rem; padding-right: 0.75rem; margin: 0 -0.75rem; }
+    .track:hover .track-num { color: var(--red); }
+    .track:hover .track-title { color: var(--bone); }
+
+    .track-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-align: right;
+      transition: color 0.15s;
+    }
+
+    .track-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--bone);
+      transition: color 0.15s;
+    }
+
+    .track-feat {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--dim);
+      letter-spacing: 0.1em;
+    }
+
+    .track-duration {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      justify-self: end;
+    }
+
+    .track-flag {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--red);
+      color: var(--red);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── ABOUT STRIP ── */
+    .about-strip {
+      padding: 5rem 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .about-quote {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--bone);
+    }
+
+    .about-quote span { color: var(--red); }
+
+    .about-body {
+      font-size: 0.8rem;
+      line-height: 1.9;
+      color: var(--dim);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.2rem;
+    }
+
+    /* ── PLATFORMS ── */
+    .platforms-section {
+      padding: 4rem 2.5rem;
+      border-top: 1px solid var(--muted);
+    }
+
+    .platforms-inner {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .platform-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--dim);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .platform-links {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .platform-link {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--bone);
+      text-decoration: none;
+      text-transform: uppercase;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--muted);
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .platform-link:hover {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 2.5rem;
+      border-top: 1px solid var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-copy {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .footer-artist {
+      font-family: 'Anton', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-line { animation: none; }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 7rem 1.5rem 4rem; }
+      .hero-meta { gap: 1.5rem; flex-wrap: wrap; }
+      .about-strip { grid-template-columns: 1fr; gap: 2rem; padding: 3rem 1.5rem; }
+      .tracklist-section, .platforms-section { padding: 3rem 1.5rem; }
+      .section-divider { margin: 0 1.5rem; }
+      .track { grid-template-columns: 2rem 1fr auto; }
+      .track-flag { display: none; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.75rem; text-align: center; }
+      .scroll-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-artist" href="#">Seemo</a>
+    <ul class="nav-links">
+      <li><a href="#tracklist">Tracklist</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#listen">Listen</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <p class="hero-eyebrow">New Album — 3 November 2026</p>
+
+    <div class="title-block">
+      <span class="title-line kill">Kill Me</span>
+      <span class="title-line me-now">Now</span>
+      <span class="title-divider">OR</span>
+      <span class="title-line die-later">Die Later</span>
+    </div>
+
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Artist</span>
+        <span class="meta-value">Seemo</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Released</span>
+        <span class="meta-value">3 November 2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Tracks</span>
+        <span class="meta-value">12</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Genre</span>
+        <span class="meta-value">Hip-Hop / Rap</span>
+      </div>
+    </div>
+
+    <div class="cta-group">
+      <a href="#listen" class="btn btn-primary">▶ Listen Now</a>
+      <a href="#tracklist" class="btn btn-secondary">Full Tracklist</a>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <hr class="section-divider" />
+
+  <!-- TRACKLIST -->
+  <section class="tracklist-section" id="tracklist">
+    <div class="section-header">
+      <span class="section-label">Tracklist</span>
+      <span class="track-count">12 Tracks</span>
+    </div>
+
+    <ul class="tracklist">
+      <li class="track">
+        <span class="track-num">01</span>
+        <span class="track-title">Dead Nikkaz Chant</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">02</span>
+        <span class="track-title">Weak Dayz</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">03</span>
+        <span class="track-title">For Shore</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">04</span>
+        <span class="track-title">My Mind, My Life</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">05</span>
+        <div>
+          <div class="track-title">FAAFO</div>
+          <div class="track-feat">ft. Yusuf Tarr</div>
+        </div>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">06</span>
+        <span class="track-title">Handsome</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">07</span>
+        <span class="track-title">Ghetto Crime Serenade</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">08</span>
+        <span class="track-title">Borborygmus</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">09</span>
+        <span class="track-title">Still We Rise</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">10</span>
+        <div>
+          <div class="track-title">Pathfinder</div>
+          <div class="track-feat">ft. SuperSTAR Mason</div>
+        </div>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">11</span>
+        <div>
+          <div class="track-title">Snub Noze</div>
+          <div class="track-feat">ft. AP Wordsmith &amp; jHy Mafia</div>
+        </div>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+      <li class="track">
+        <span class="track-num">12</span>
+        <span class="track-title">MF Say What?</span>
+        <span></span>
+        <span class="track-duration"></span>
+      </li>
+    </ul>
+  </section>
+
+  <hr class="section-divider" />
+
+  <!-- ABOUT -->
+  <section class="about-strip" id="about">
+    <div class="about-quote">
+      "Not a cry for help.<br/>
+      A <span>confession</span><br/>
+      that became a cure."
+    </div>
+    <div class="about-body">
+      <p>
+        My darkest thoughts had a voice. I named them, let them speak — and in doing so,
+        stripped them of their power. <em>Kill Me Now Or Die Later</em> is the title they gave
+        themselves: loud, ruthless, absolute. But this album is my answer. Not a battle. A revelation.
+      </p>
+      <p>
+        Because I didn't have to destroy what haunted me. I just had to hold it up to the light
+        and let it be seen for what it truly is. Twelve tracks of that exact alchemy — where
+        my destruction gets dragged into the open and quietly, stubbornly, transformed.
+      </p>
+    </div>
+  </section>
+
+  <!-- PLATFORMS -->
+  <section class="platforms-section" id="listen">
+    <div class="platforms-inner">
+      <span class="platform-label">Stream &amp; Buy</span>
+      <div class="platform-links">
+        <a href="#" class="platform-link">Spotify</a>
+        <a href="#" class="platform-link">Apple Music</a>
+        <a href="#" class="platform-link">Tidal</a>
+        <a href="#" class="platform-link">Bandcamp</a>
+        <a href="#" class="platform-link">YouTube Music</a>
+        <a href="#" class="platform-link">SoundCloud</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="footer-copy">© 2026 Seemo. All rights reserved.</span>
+    <span class="footer-artist">Seemo</span>
+  </footer>
+
+</body>
+</html>
